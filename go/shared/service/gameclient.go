@@ -1,4 +1,4 @@
-// File: github.com/Ftotnem/Backend/go/shared/service/gameclient.go
+// File: github.com/Ftotnem/Backend/go/shared/service/gameclient.go (Revised)
 package service
 
 import (
@@ -6,21 +6,19 @@ import (
 	"time"
 
 	"github.com/Ftotnem/Backend/go/shared/api" // Import the shared API client
-	"go.minekube.com/gate/pkg/util/uuid"       // Assuming you use google/uuid for UUIDs
+	"github.com/google/uuid"                   // Use standard google/uuid
 )
 
 // Client is a client for the Game Service.
-// Renamed to GameServiceClient to avoid potential name collision within the same package,
-// although Go's scope rules generally handle this if only one 'Client' is used per file.
-// Explicitly naming helps clarity.
 type GameServiceClient struct {
 	apiClient *api.Client
 }
 
 // NewGameClient creates a new Game Service client.
 func NewGameClient(baseURL string) *GameServiceClient {
+	// Pass the default HTTP client for inter-service communication
 	return &GameServiceClient{
-		apiClient: api.NewClient(baseURL, 5*time.Second), // Use the shared API client with a timeout
+		apiClient: api.NewClient(baseURL, api.NewDefaultHTTPClient()),
 	}
 }
 

@@ -1,8 +1,10 @@
-// go/shared/http/server.go
+// go/shared/api/server.go (Revised)
 package api
 
 import (
 	"context"
+	"fmt"
+	"log" // For internal server logging
 	"net/http"
 	"time"
 
@@ -12,13 +14,18 @@ import (
 type BaseServer struct {
 	Router *mux.Router
 	Server *http.Server
+	Logger *log.Logger // Add a logger for server-specific messages
 }
 
-func NewBaseServer(addr string) *BaseServer {
+func NewBaseServer(addr string, logger *log.Logger) *BaseServer {
+	if logger == nil {
+		logger = log.Default() // Use default logger if none provided
+	}
+
 	router := mux.NewRouter()
 
 	// Apply common middleware
-	router.Use(LoggingMiddleware)
+	router.Use(LoggingMiddleware) // LoggingMiddleware now uses `log`
 	router.Use(CORSMiddleware)
 
 	server := &http.Server{
@@ -32,13 +39,20 @@ func NewBaseServer(addr string) *BaseServer {
 	return &BaseServer{
 		Router: router,
 		Server: server,
+		Logger: logger,
 	}
 }
 
 func (bs *BaseServer) Start() error {
-	return bs.Server.ListenAndServe()
+	bs.Logger.Printf("Starting HTTP server on %s...", bs.Server.Addr)
+	// ListenAndServe returns http.ErrServerClosed on graceful shutdown
+	if err := bs.Server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		return fmt.Errorf("HTTP server failed: %w", err)
+	}
+	return nil
 }
 
 func (bs *BaseServer) Shutdown(ctx context.Context) error {
+	bs.Logger.Println("Shutting down HTTP server...")
 	return bs.Server.Shutdown(ctx)
 }

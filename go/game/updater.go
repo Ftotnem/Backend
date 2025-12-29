@@ -75,8 +75,8 @@ func (gu *GameUpdater) Stop() {
 func (gu *GameUpdater) updateConsistentHashLoop() {
 	// A reasonable interval for checking for new/removed services.
 	// This should be longer than your HeartbeatInterval to avoid thrashing.
-	checkInterval := gu.registrar.config.HeartbeatInterval * 2 // Example: twice the heartbeat
-	if checkInterval == 0 {                                    // Fallback if heartbeat is 0 (shouldn't happen with defaults)
+	checkInterval := gu.registrar.GetConfig().HeartbeatInterval * 2 // Example: twice the heartbeat
+	if checkInterval == 0 {                                         // Fallback if heartbeat is 0 (shouldn't happen with defaults)
 		checkInterval = 10 * time.Second
 	}
 	ticker := time.NewTicker(checkInterval)

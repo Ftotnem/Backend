@@ -1,15 +1,15 @@
-// shared/service/player.go (Revised SyncPlayerPlaytime method)
+// shared/service/player.go (Revised)
 package service
 
 import (
 	"context"
 	"fmt"
-	"net/http" // Required for http.StatusNotFound
+	"net/http"
 	"time"
 
-	"github.com/Ftotnem/Backend/go/shared/api"    // Import the shared API client
-	"github.com/Ftotnem/Backend/go/shared/models" // Import the shared Player model
-	"go.minekube.com/gate/pkg/util/uuid"          // Assuming you use google/uuid for UUIDs
+	"github.com/Ftotnem/Backend/go/shared/api"
+	"github.com/Ftotnem/Backend/go/shared/models" // Assuming models are here
+	"github.com/google/uuid"                      // Use standard google/uuid
 )
 
 // PlayerServiceClient is a client for the Player Data Service.
@@ -19,8 +19,9 @@ type PlayerServiceClient struct {
 
 // NewPlayerClient creates a new Player Data Service client.
 func NewPlayerClient(baseURL string) *PlayerServiceClient {
+	// Pass the default HTTP client for inter-service communication
 	return &PlayerServiceClient{
-		apiClient: api.NewClient(baseURL, 5*time.Second), // Use the shared API client with a timeout
+		apiClient: api.NewClient(baseURL, api.NewDefaultHTTPClient()),
 	}
 }
 
